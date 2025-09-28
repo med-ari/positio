@@ -1,0 +1,992 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario sobre Medidas de Posición y Diagramas de Cajas</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']],
+          processEscapes: true
+        },
+        svg: {
+          fontCache: 'global'
+        },
+        chtml: {
+          displayAlign: 'left'
+        }
+      };
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #4f46e5; --primary-dark: #4338ca; --primary-light: #eef2ff;
+            --secondary-color: #64748b; --success-color: #10b981; --success-light: #ecfdf5;
+            --danger-color: #ef4444; --danger-light: #fef2f2; --warning-color: #f59e0b;
+            --light-bg: #f1f5f9; --border-color: #cbd5e1; --text-color: #1e293b;
+            --white: #ffffff; --progress-color-start: #4f46e5; --progress-color-end: #10b981;
+        }
+        @keyframes moveGradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        body {
+            font-family: 'Inter', sans-serif; display: flex; justify-content: center;
+            align-items: flex-start; min-height: 100vh;
+            background: linear-gradient(-45deg, #6d28d9, #4f46e5, #d946ef, #10b981);
+            background-size: 400% 400%; animation: moveGradient 20s ease infinite;
+            margin: 0; padding: 2em 1em;
+        }
+        .main-wrapper { width: 100%; max-width: 900px; position: relative; }
+        .card { background: var(--white); padding: 2.5em; border-radius: 16px; box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15); animation: fadeIn 0.5s ease-out; }
+        .hidden { display: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDownFade { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        #category-selection-screen h2 { font-size: 2em; color: var(--primary-color); text-align: center; margin-top: 0; margin-bottom: 0.5em; }
+        #category-selection-screen .subtitle { text-align: center; color: var(--secondary-color); margin-bottom: 2em; font-size: 1.1em; max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.6; }
+        #category-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5em; margin-bottom: 2.5em; }
+        .category-item { background-color: var(--white); border: 2px solid var(--border-color); border-radius: 12px; padding: 1.5em; cursor: pointer; transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .category-item:hover:not(.completed) { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(79,70,229,0.1); border-color: var(--primary-color); }
+        .category-item h3 { margin: 0 0 0.5em 0; color: var(--primary-dark); font-size: 1.25em; }
+        .category-item p { margin: 0; color: var(--secondary-color); font-size: 0.95em; line-height: 1.5; }
+        .category-item.completed { border-color: var(--success-color); background-color: var(--success-light); cursor: default; }
+        .category-item.completed:hover { transform: none; box-shadow: none; }
+        .category-item.completed::before { content: '✔'; font-weight: bold; position: absolute; top: 1em; right: 1.2em; color: var(--success-color); font-size: 1.5em; }
+        .category-item .progress-info { margin-top: 1em; font-weight: bold; color: var(--success-color); }
+        #overall-progress-container { margin-top: 2em; text-align: center; border-top: 1px solid var(--border-color); padding-top: 2em;}
+        #overall-progress-container h3 { margin: 0 0 0.5em 0; color: var(--text-color); }
+        #overall-score { font-size: 1.2em; color: var(--secondary-color); }
+        #show-final-results-btn { padding: 12px 30px; font-size: 1em; font-weight: bold; color: var(--white); background-color: var(--success-color); border: none; border-radius: 10px; cursor: pointer; transition: all 0.3s; margin-top: 1em; }
+        #show-final-results-btn:hover { background-color: #059669; }
+
+        /* --- New Summary Card Styles --- */
+        #summary-container h2 { font-size: 1.8em; margin-top: 0; margin-bottom: 0.2em; color: var(--primary-color); }
+        #summary-container .subtitle { color: var(--secondary-color); margin-top: 0; margin-bottom: 2em; }
+        .summary-section { margin-bottom: 2.5em; }
+        .summary-section h3 { font-size: 1.2em; font-weight: 700; color: var(--text-color); margin-bottom: 1em; padding-bottom: 0.5em; border-bottom: 2px solid var(--primary-light); display: flex; align-items: center; gap: 0.75em; }
+        .summary-key-concepts { line-height: 1.7; color: #374151; }
+        .summary-key-concepts p, .summary-key-concepts ul, .summary-key-concepts ol { margin-bottom: 1em; }
+        .summary-key-concepts ul, .summary-key-concepts ol { padding-left: 20px; }
+        .summary-key-concepts strong { color: var(--primary-dark); }
+        .summary-key-concepts mjx-container[display="true"] { background-color: rgba(79, 70, 229, 0.05); padding: 1em; border-radius: 8px; margin: 1em 0; }
+        .summary-tips-list { list-style: none; padding: 0; }
+        .summary-tips-list li { display: flex; align-items: flex-start; gap: 1em; margin-bottom: 1em; background-color: var(--primary-light); padding: 1em; border-radius: 8px; }
+        .summary-tips-list li::before { content: '💡'; font-size: 1.2em; line-height: 1.5; }
+        #summary-continue-btn { padding: 12px 30px; font-size: 1em; font-weight: bold; color: var(--white); background-color: var(--primary-color); border: none; border-radius: 10px; cursor: pointer; transition: all 0.2s; display: block; width: 100%; }
+        #summary-continue-btn:hover { background-color: var(--primary-dark); transform: scale(1.02); }
+
+        /* --- Main Quiz & Final Screen Styles --- */
+        #quiz-header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5em; }
+        #problem-header { color: var(--text-color); font-weight: 600; font-size: 1.1em; }
+        #score-counter { color: var(--success-color); font-weight: 600; font-size: 1em; background-color: var(--success-light); padding: 5px 10px; border-radius: 8px; }
+        #progress-container { width: 100%; background-color: #e2e8f0; border-radius: 10px; margin-bottom: 1.5em; height: 12px; overflow: hidden; }
+        #progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, var(--progress-color-start), var(--progress-color-end)); border-radius: 10px; transition: width 0.6s cubic-bezier(0.4, 0.0, 0.2, 1); }
+        #question-container { font-size: 1.15em; line-height: 1.7; margin: 1em 0; color: var(--text-color); text-align: justify; }
+        #question-container table { width: 100%; border-collapse: collapse; margin: 1em 0; }
+        #question-container th, #question-container td { border: 1px solid var(--border-color); padding: 12px; text-align: center; }
+        #question-container th { background-color: var(--light-bg); font-weight: 600; }
+        #graph-container, .option-graph-canvas-container { width: 100%; max-width: 450px; margin: 1.5em auto; border-radius: 8px; overflow: hidden; }
+        #graph-container svg, #graph-container img, .option-graph-canvas-container svg, .option-graph-canvas-container img {max-width: 100%; height: auto; display: block; margin: 0 auto; background: white; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);}
+        #options-container { margin-top: 1.5em; display: flex; flex-direction: column; gap: 0.75em; }
+        .option-button { display: flex; align-items: center; gap: 1em; width: 100%; padding: 14px 18px; font-size: 1.05em; text-align: left; background-color: var(--white); border: 2px solid var(--border-color); border-radius: 12px; cursor: pointer; transition: all 0.2s ease-in-out; }
+        .option-button:hover:not(.disabled) { border-color: var(--primary-color); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .option-button .label { font-weight: bold; color: var(--primary-color); }
+        .option-button .value { flex-grow: 1; }
+        .option-button.correct { border-color: var(--success-color); background-color: var(--success-light); }
+        .option-button.correct .label { color: var(--success-color); }
+        .option-button.incorrect { border-color: var(--danger-color); background-color: var(--danger-light); }
+        .option-button.incorrect .label { color: var(--danger-color); }
+        .option-button.disabled { cursor: not-allowed; }
+        .options-grid-with-graphs { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; }
+        .option-block-graph { padding: 1em; border: 2px solid var(--border-color); border-radius: 12px; cursor: pointer; transition: all 0.2s ease-in-out; background-color: var(--white); }
+        .option-block-graph:hover:not(.disabled) { border-color: var(--primary-color); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .option-block-graph.correct { border-color: var(--success-color)!important; background-color: var(--success-light); }
+        .option-block-graph.incorrect { border-color: var(--danger-color)!important; background-color: var(--danger-light); }
+        .option-block-graph .label { font-size: 1.2em; font-weight: bold; margin-bottom: 0.5em; color: var(--primary-color); }
+        
+        #hints-container { margin-top: 1.5em; border-top: 1px dashed var(--border-color); padding-top: 1.5em; display: flex; flex-direction: column; gap: 0.5em; }
+        .hint-button { width: 100%; padding: 10px; background-color: var(--primary-light); border: 1px solid var(--primary-color); color: var(--primary-dark); border-radius: 8px; cursor: pointer; transition: background-color 0.2s; font-weight: 500; }
+        .hint-button:hover { background-color: #dbeafe; }
+        .hint-button:disabled { background-color: #e5e7eb; border-color: var(--border-color); color: var(--secondary-color); cursor: not-allowed; }
+        .hint-content { padding: 12px; background-color: #f3f4f6; border-radius: 8px; font-size: 0.95em; color: var(--text-color); animation: fadeIn 0.3s; }
+
+        #feedback-container { margin-top: 1.5em; padding: 1.2em; border-radius: 12px; display: none; animation: slideDownFade 0.4s ease-out; line-height: 1.7; text-align: justify; }
+        #feedback-container.correct { background-color: var(--success-light); border-left: 5px solid var(--success-color); }
+        #feedback-container.incorrect { background-color: var(--danger-light); border-left: 5px solid var(--danger-color); }
+        #feedback-title { display: flex; align-items: center; font-size: 1.2em; font-weight: 700; margin-bottom: 0.5em; }
+        #feedback-title svg { width: 24px; height: 24px; margin-right: 8px; }
+        #feedback-container.correct #feedback-title { color: var(--success-color); }
+        #feedback-container.incorrect #feedback-title { color: var(--danger-color); }
+        #navigation-container { display: flex; justify-content: flex-end; margin-top: 2em; }
+        #next-button, .nav-btn { padding: 12px 30px; font-size: 1em; font-weight: bold; color: var(--white); background-color: var(--primary-color); border: none; border-radius: 10px; cursor: pointer; transition: all 0.3s; }
+        #next-button { visibility: hidden; opacity: 0; }
+        #next-button.visible { visibility: visible; opacity: 1; }
+        #next-button:hover, .nav-btn:hover { background-color: var(--primary-dark); }
+        #final-screen { text-align: center; animation: fadeIn 0.5s ease-out; }
+        #final-screen h2 { font-size: 2.2em; color: var(--primary-color); font-weight: 700; }
+        #final-screen p { font-size: 1.2em; }
+        .highlight { color: var(--primary-color); font-weight: 700; }
+        @media (max-width: 680px) { .options-grid-with-graphs { grid-template-columns: 1fr; } #category-list { grid-template-columns: 1fr; }}
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <div id="category-selection-screen" class="card">
+            <h2>Cuestionario sobre Medidas de Posición y Diagramas de Cajas</h2>
+            <p class="subtitle">Selecciona un tema para comenzar. Cada sección se enfoca en una habilidad clave. ¡Completa todas las secciones para demostrar tu maestría!</p>
+            <ul id="category-list"></ul>
+            <div id="overall-progress-container" class="hidden">
+                <h3>Progreso General</h3>
+                <p id="overall-score"></p>
+                <button id="show-final-results-btn" class="nav-btn hidden">Ver Resumen Final</button>
+            </div>
+        </div>
+
+        <div id="quiz-wrapper" class="hidden">
+            <div id="summary-container" class="card hidden">
+                <h2 id="summary-title"></h2>
+                <p class="subtitle">Prepárate para la siguiente sección.</p>
+
+                <div class="summary-section">
+                    <h3>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-book-open" style="color: var(--primary-dark);"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                      Conceptos Clave y Fórmulas
+                    </h3>
+                    <div id="summary-key-concepts" class="summary-key-concepts"></div>
+                </div>
+                
+                <div class="summary-section">
+                    <h3>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-zap" style="color: var(--warning-color);"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                      Consejos para esta Sección
+                    </h3>
+                    <ul id="summary-tips-list" class="summary-tips-list"></ul>
+                </div>
+                
+                <button id="summary-continue-btn">Comenzar Problemas</button>
+            </div>
+
+            <div id="quiz-container" class="hidden card">
+                <div id="progress-container"><div id="progress-bar"></div></div>
+                <div id="quiz-header-bar">
+                    <div id="problem-header"></div>
+                    <div id="score-counter"></div>
+                </div>
+                <div id="question-container"></div>
+                <div id="graph-container"></div>
+                <div id="options-container"></div>
+                <div id="hints-container"></div>
+                <div id="feedback-container"></div>
+                <div id="navigation-container"><button id="next-button">Siguiente →</button></div>
+            </div>
+
+            <div id="final-screen" class="hidden card">
+                <h2 id="final-title"></h2>
+                <p id="final-message"></p>
+                <p id="final-score" style="font-size: 2.5em; font-weight: bold; margin: 0.5em 0;"></p>
+                <p id="final-percentage" style="font-size: 1.5em;"></p>
+                <button id="back-to-menu-btn" class="nav-btn">Volver al Menú</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function renderMath() {
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        setTimeout(() => window.MathJax.typesetPromise(), 0);
+      }
+    }
+
+    function renderDiagram(diagram) {
+        if (!diagram) return '';
+        if (diagram.type === 'raster') {
+            return `<img src="${diagram.src}" alt="Diagrama" style="max-width: 100%; height: auto; display: block; margin: 0 auto; background: white; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1;" />`;
+        }
+        return '';
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        const icons = {
+            check: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>`,
+            x: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`
+        };
+        const summaries = {
+  "ai-cat-1759094568520-0": {
+    "title": "Grupo 1: Conceptos y Equivalencias",
+    "key_concepts_html": "<p>Esta sección se enfoca en las <strong>medidas de posición</strong>, que son valores que dividen un conjunto de datos ordenado en partes iguales. Comprender sus definiciones y equivalencias es fundamental.</p><ul><li>Los <strong>Percentiles</strong> (\\(P_k\\)) dividen la muestra en 100 partes. \\(P_k\\) es el valor por debajo del cual se encuentra el \\(k\\%\\) de los datos.</li><li>Los <strong>Cuartiles</strong> (\\(Q_k\\)) dividen la muestra en 4 partes. Sus equivalencias son:<ul><li>\\(Q_1 = P_{25}\\) (25% de los datos son menores o iguales a \\(Q_1\\)).</li><li>\\(Q_2 = P_{50}\\) (La <strong>Mediana</strong>, 50% de los datos son menores o iguales a \\(Q_2\\)).</li><li>\\(Q_3 = P_{75}\\) (75% de los datos son menores o iguales a \\(Q_3\\)).</li></ul></li><li>Los <strong>Deciles</strong> (\\(D_k\\)) dividen la muestra en 10 partes. Por ejemplo, \\(D_3 = P_{30}\\).</li><li>Los <strong>Quintiles</strong> dividen la muestra en 5 partes. Por ejemplo, el primer quintil equivale a \\(P_{20}\\).</li></ul><p>Es crucial dominar estas relaciones para interpretar correctamente la posición de un dato dentro de una distribución.</p>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  },
+  "ai-cat-1759094568520-1": {
+    "title": "Grupo 2: Cálculo en Datos No Agrupados",
+    "key_concepts_html": "<p>En esta categoría, te enfrentarás a la tarea de calcular medidas de posición directamente a partir de una lista de <strong>datos no agrupados</strong>. El primer paso y más crítico es siempre <strong>ordenar los datos</strong> de menor a mayor.</p><p>Una vez ordenados, la <strong>posición</strong> de una medida de posición (\\(P_k\\), \\(Q_k\\), \\(D_k\\)) se calcula utilizando la fórmula general:</p>\\[\\text{Posición} = \\frac{k}{100} \\cdot n\\]<p>donde \\(k\\) es el percentil deseado (25 para \\(Q_1\\), 50 para la mediana, 75 para \\(Q_3\\), etc.) y \\(n\\) es el número total de datos. Es importante recordar:</p><ul><li>Si la posición resulta en un número <strong>decimal</strong>, se aproxima al entero siguiente para encontrar el dato correspondiente.</li><li>Si la posición resulta en un número <strong>entero</strong> (\\(p\\)), el valor de la medida de posición es el promedio del dato en la posición \\(p\\) y el dato en la posición \\(p+1\\).</li></ul><p>Asegúrate de no confundir la posición con el valor del dato.</p>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  },
+  "ai-cat-1759094568520-2": {
+    "title": "Grupo 3: Datos Agrupados (Tablas y Gráficos)",
+    "key_concepts_html": "<p>Cuando los datos se presentan en <strong>tablas de frecuencia</strong> o <strong>gráficos</strong> (como polígonos de frecuencia o histogramas), el proceso para encontrar una medida de posición cambia. Aquí, el objetivo es identificar el <strong>intervalo de clase</strong> donde se encuentra la medida deseada.</p><ul><li>Primero, calcula el <strong>número total de datos</strong> (\\(N\\)) y las <strong>frecuencias acumuladas</strong> para cada intervalo.</li><li>Luego, determina la <strong>posición</strong> de la medida de posición (por ejemplo, para el percentil \\(P_k\\), su posición es \\(\\frac{k}{100} \\cdot N\\)).</li><li>Utiliza las frecuencias acumuladas para localizar el primer intervalo cuya frecuencia acumulada sea mayor o igual a la posición calculada. Este es el <strong>intervalo que contiene la medida de posición</strong>.</li><li>En ocasiones, se te pedirá la <strong>marca de clase</strong> de este intervalo, que es el punto medio del intervalo: \\(\\frac{\\text{Límite Inferior} + \\text{Límite Superior}}{2}\\).</li></ul><p>No se te pedirá el cálculo exacto de la medida de posición dentro del intervalo (interpolación), sino la identificación del intervalo o su marca de clase.</p>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  },
+  "ai-cat-1759094568520-3": {
+    "title": "Grupo 4: Interpretación de Diagramas de Cajas",
+    "key_concepts_html": "<p>El <strong>Diagrama de Cajas (Box Plot)</strong> es una herramienta visual poderosa para resumir la distribución de un conjunto de datos a través de cinco números clave:</p><ul><li><strong>Mínimo:</strong> El valor más bajo observado en el conjunto de datos.</li><li><strong>Primer Cuartil (\\(Q_1\\)):</strong> El 25% de los datos está por debajo de este valor. Es el borde inferior de la caja.</li><li><strong>Mediana (\\(Q_2\\)):</strong> El valor central de los datos (50% por debajo, 50% por encima). Es la línea dentro de la caja.</li><li><strong>Tercer Cuartil (\\(Q_3\\)):</strong> El 75% de los datos está por debajo de este valor. Es el borde superior de la caja.</li><li><strong>Máximo:</strong> El valor más alto observado en el conjunto de datos.</li></ul><p>Un concepto clave derivado es el <strong>Rango Intercuartílico (RIC)</strong>, definido como \\(RIC = Q_3 - Q_1\\), que representa el 50% central de los datos. Es importante recordar que cada una de las cuatro secciones principales del diagrama (los bigotes y las dos mitades de la caja) contiene aproximadamente el 25% de los datos, independientemente de su longitud visual.</p>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  }
+};
+        const allProblemsData = [
+  {
+    "text": "En un conjunto de datos compuesto por \\(x\\) números naturales, ¿cuál de las siguientes aseveraciones podría ser falsa con respecto a este conjunto de datos?",
+    "options": [
+      {
+        "text": "El decil 3 es igual al percentil 30"
+      },
+      {
+        "text": "La mediana es igual al cuartil 2"
+      },
+      {
+        "text": "El quintil 2 es igual al decil 4"
+      },
+      {
+        "text": "El percentil 75 es igual al quintil 3"
+      }
+    ],
+    "correct": 3,
+    "explanation": "La opción correcta es la D. El Decil 3 (\\(D_3\\)) es equivalente al Percentil 30 (\\(P_{30}\\)). La Mediana es el Cuartil 2 (\\(Q_2\\)) y también el Percentil 50 (\\(P_{50}\\)). El Quintil 2 equivale al Percentil 40 (\\(P_{40}\\)), y el Decil 4 (\\(D_4\\)) también es el Percentil 40. Sin embargo, el Percentil 75 (\\(P_{75}\\)) es el Cuartil 3 (\\(Q_3\\)), mientras que el Quintil 3 equivale al Percentil 60 (\\(P_{60}\\)). Dado que \\(P_{75} \\neq P_{60}\\), la afirmación de la opción D es falsa.",
+    "hints": [
+      "¿Qué relación existe entre los percentiles, deciles, quintiles y cuartiles?",
+      "Expresa cada medida de posición en términos de su percentil equivalente para facilitar la comparación.",
+      "Recuerda que \\(P_k\\) significa que el \\(k\\%\\) de los datos es menor o igual a ese valor. Compara los porcentajes asociados a cada medida en las opciones."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "1",
+    "internalId": "q-1759094568519-0.2938660035878765",
+    "id": "q-ai-cat-1759094568520-0-0"
+  },
+  {
+    "text": "Baltazar al recibir su puntaje PAES en Competencias de Matemáticas 1, le comunicaron que su puntaje corresponde al percentil 78. ¿Qué se puede interpretar del puntaje de Baltazar con respecto a los demás estudiantes que también rindieron la prueba?",
+    "options": [
+      {
+        "text": "Baltazar obtuvo 780 puntos"
+      },
+      {
+        "text": "Su puntaje es superior o igual al 80% de los demás estudiantes"
+      },
+      {
+        "text": "Su puntaje es inferior o igual al 78% de los demás estudiantes"
+      },
+      {
+        "text": "Su puntaje es inferior o igual al 22% de los demás estudiantes"
+      }
+    ],
+    "correct": 3,
+    "explanation": "Un puntaje en el percentil 78 (\\(P_{78}\\)) significa que el 78% de los estudiantes obtuvo un puntaje igual o inferior al de Baltazar. Consecuentemente, el \\(100\\% - 78\\% = 22\\%\\) de los estudiantes obtuvo un puntaje igual o superior al de Baltazar. La alternativa D, \"Su puntaje es inferior o igual al 22% de los demás estudiantes\", describe correctamente esta segunda interpretación. Las otras opciones presentan valores o interpretaciones erróneas de la definición de percentil.",
+    "hints": [
+      "¿Cuál es la definición precisa de 'percentil k'?",
+      "Si estás en el percentil \\(k\\), ¿qué porcentaje de datos está por debajo de tu valor y qué porcentaje está por encima?",
+      "Lee las alternativas cuidadosamente y considera el porcentaje de estudiantes con puntajes mayores o iguales al de Baltazar para encontrar la afirmación correcta."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "15",
+    "internalId": "q-1759094568519-0.7516103151803017",
+    "id": "q-ai-cat-1759094568520-0-1"
+  },
+  {
+    "text": "Con respecto a las notas en la primera prueba de Introducción al Cálculo de Ingeniería en Plan Común de la Universidad de Tokio, ¿cuál de las siguientes aseveraciones es siempre correcta?",
+    "options": [
+      {
+        "text": "Decil\\(_{4}\\) = Cuartil\\(_{2}\\)"
+      },
+      {
+        "text": "Quintil\\(_{4}\\) = Cuartil\\(_{3}\\)"
+      },
+      {
+        "text": "Mediana = Percentil\\(_{5}\\)"
+      },
+      {
+        "text": "Rango Intercuartil = Percentil\\(_{75}\\) – Percentil\\(_{25}\\)"
+      }
+    ],
+    "correct": 3,
+    "explanation": "La opción correcta es la D. El Decil 4 (\\(D_4\\)) es \\(P_{40}\\) y el Cuartil 2 (\\(Q_2\\)) es \\(P_{50}\\), por lo que A es falsa. El Quintil 4 es \\(P_{80}\\) y el Cuartil 3 (\\(Q_3\\)) es \\(P_{75}\\), por lo que B es falsa. La Mediana es \\(P_{50}\\), no \\(P_5\\), por lo que C es falsa. El Rango Intercuartílico (RIC) se define como la diferencia entre el tercer cuartil (\\(Q_3\\)) y el primer cuartil (\\(Q_1\\)). Dado que \\(Q_3 = P_{75}\\) y \\(Q_1 = P_{25}\\), la afirmación D es la definición correcta: \\(RIC = P_{75} - P_{25}\\).",
+    "hints": [
+      "Este problema es de carácter conceptual. ¿Qué equivalencias conoces entre las diferentes medidas de posición?",
+      "Convierte cada medida de posición a su equivalente en percentil para verificar la igualdad.",
+      "¿Cuál es la definición del Rango Intercuartílico (RIC) y cómo se relaciona con los cuartiles y percentiles?"
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "29",
+    "internalId": "q-1759094568519-0.22918349201091825",
+    "id": "q-ai-cat-1759094568520-0-2"
+  },
+  {
+    "text": "Los siguientes datos corresponden a la cantidad de minutos jugados por cierto grupo de jugadores de fútbol, durante la última semana: \\(8, 20, 27, 30, 32, 35, 36, 40, 40, 40, 40, 41, 42, 45, 47, 50, 52, 61, 89\\) y \\(108\\). El valor del tercer cuartil es:",
+    "options": [
+      {
+        "text": "45"
+      },
+      {
+        "text": "47"
+      },
+      {
+        "text": "48,5"
+      },
+      {
+        "text": "50"
+      }
+    ],
+    "correct": 2,
+    "explanation": "Hay \\(n = 20\\) datos. El tercer cuartil (\\(Q_3\\)) corresponde al percentil 75 (\\(P_{75}\\)). La posición de \\(P_{75}\\) se calcula como \\((75/100) \\cdot 20 = 15\\). Como la posición es un número entero, se promedian los valores en la posición 15 y la posición 16 de los datos ordenados. El dato en la posición 15 es \\(47\\), y el dato en la posición 16 es \\(50\\). El promedio es \\((47 + 50) / 2 = 97 / 2 = 48,5\\).",
+    "hints": [
+      "¿Cuántos datos hay en total (\\(n\\)) y qué medida de posición te están pidiendo (en términos de percentil)?",
+      "Usa la fórmula para encontrar la posición del percentil: \\(\\text{Posición} = (k/100) \\cdot n\\). ¿Qué regla aplicas si la posición es un número entero?",
+      "Identifica los datos en las posiciones correspondientes en la lista ya ordenada y calcula el promedio si es necesario."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "8",
+    "internalId": "q-1759094568519-0.1685452553907738",
+    "id": "q-ai-cat-1759094568520-1-0"
+  },
+  {
+    "text": "Onoda es un destacado ciclista, el cuál ha practicado todos los días de la semana, marcando los siguientes tiempos en dar vuelta al circuito completo: \\(7\\) minutos, \\(12\\) minutos, \\(10\\) minutos, \\(9\\) minutos, \\(12\\) minutos, \\(15\\) minutos, \\(6\\) minutos. ¿Cuál es el valor del cuartil 1?",
+    "options": [
+      {
+        "text": "6,5 minutos"
+      },
+      {
+        "text": "7 minutos"
+      },
+      {
+        "text": "8 minutos"
+      },
+      {
+        "text": "9 minutos"
+      }
+    ],
+    "correct": 1,
+    "explanation": "Hay \\(n = 7\\) datos. Primero, ordenamos los datos de menor a mayor: \\(6, 7, 9, 10, 12, 12, 15\\). El cuartil 1 (\\(Q_1\\)) corresponde al percentil 25 (\\(P_{25}\\)). La posición de \\(P_{25}\\) se calcula como \\((25/100) \\cdot 7 = 1,75\\). Como la posición es un número decimal, se aproxima al entero siguiente, que es 2. El valor del dato en la segunda posición de la lista ordenada es \\(7\\) minutos.",
+    "hints": [
+      "¿Cuál es el primer paso fundamental antes de calcular cualquier medida de posición en datos no agrupados?",
+      "¿Qué percentil equivale al Cuartil 1 (\\(Q_1\\))? Utiliza la fórmula para encontrar su posición en una muestra de \\(n\\) datos.",
+      "Recuerda que si la posición es un número decimal, debes redondear al siguiente entero para identificar el dato. Los datos ordenados son \\(6, 7, 9, 10, 12, 12, 15\\)."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "10",
+    "internalId": "q-1759094568519-0.42420768135731235",
+    "id": "q-ai-cat-1759094568520-1-1"
+  },
+  {
+    "text": "Un león se alimenta diariamente con kilos de carne [...]. Durante 10 días, las cantidades de ingesta de kilos de carne diarias fueron las siguientes: \\(3, 4, 6, 7, 2, 10, 8, 3, 9\\) y \\(10\\), respectivamente. ¿Cuál es el valor del percentil 70?",
+    "options": [
+      {
+        "text": "8 kilos"
+      },
+      {
+        "text": "8,5 kilos"
+      },
+      {
+        "text": "9 kilos"
+      },
+      {
+        "text": "9,5 kilos"
+      }
+    ],
+    "correct": 1,
+    "explanation": "Hay \\(n = 10\\) datos. Primero, ordenamos los datos de menor a mayor: \\(2, 3, 3, 4, 6, 7, 8, 9, 10, 10\\). Calculamos la posición del percentil 70 (\\(P_{70}\\)): \\(\\text{Posición} = (70/100) \\cdot 10 = 7\\). Como el resultado es un número entero, se promedian los valores en la posición 7 y la posición 8. El dato en la 7ª posición es \\(8\\), y el dato en la 8ª posición es \\(9\\). El promedio es \\((8 + 9) / 2 = 17 / 2 = 8,5\\) kilos.",
+    "hints": [
+      "¿Cuál es el primer paso esencial al trabajar con una lista de datos para encontrar medidas de posición?",
+      "Para encontrar el percentil \\(P_{70}\\) con \\(n=10\\) datos, ¿qué fórmula de posición debes usar y qué regla aplicas si la posición es un número entero?",
+      "Una vez que tengas la posición, identifica los datos correspondientes en la lista ordenada \\(2, 3, 3, 4, 6, 7, 8, 9, 10, 10\\) y realiza el cálculo final."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "34",
+    "internalId": "q-1759094568519-0.3283216663593096",
+    "id": "q-ai-cat-1759094568520-1-2"
+  },
+  {
+    "text": "La siguiente tabla muestra los resultados en una prueba de matemática de un grupo de estudiantes. ¿Cuál es la marca de clase del intervalo en donde se encuentra el primer cuartil?<table><thead><tr><th>Puntaje</th><th>Alumnos</th></tr></thead><tbody><tr><td>[16,28[</td><td>13</td></tr><tr><td>[29,40[</td><td>48</td></tr><tr><td>[41,52[</td><td>61</td></tr><tr><td>[53,64[</td><td>21</td></tr><tr><td>[65,76[</td><td>6</td></tr><tr><td>[77,88[</td><td>1</td></tr></tbody></table>",
+    "options": [
+      {
+        "text": "29"
+      },
+      {
+        "text": "40"
+      },
+      {
+        "text": "48"
+      },
+      {
+        "text": "34,5"
+      }
+    ],
+    "correct": 3,
+    "explanation": "El número total de alumnos es \\(N = 13 + 48 + 61 + 21 + 6 + 1 = 150\\). El primer cuartil (\\(Q_1\\)) corresponde al percentil 25 (\\(P_{25}\\)). Su posición se calcula como \\((25/100) \\cdot 150 = 37,5\\). Esto significa que el \\(Q_1\\) se encuentra en el dato en la posición 38. Calculamos las frecuencias acumuladas: el primer intervalo [16,28[ acumula 13 alumnos; el segundo intervalo [29,40[ acumula \\(13 + 48 = 61\\) alumnos. Dado que la posición 38 es menor o igual a 61 y mayor que 13, el \\(Q_1\\) se encuentra en el intervalo [29,40[. La marca de clase de este intervalo es \\((29 + 40) / 2 = 69 / 2 = 34,5\\).",
+    "hints": [
+      "¿Cuál es el número total de datos (\\(N\\)) y en qué percentil se encuentra el primer cuartil (\\(Q_1\\))?",
+      "Calcula la posición del percentil deseado y luego usa las frecuencias acumuladas para identificar el intervalo que contiene esa posición.",
+      "Una vez identificado el intervalo, ¿cómo se calcula la marca de clase de dicho intervalo?"
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "3",
+    "internalId": "q-1759094568519-0.11388034242970058",
+    "id": "q-ai-cat-1759094568520-2-0"
+  },
+  {
+    "text": "En el polígono de frecuencias de la figura adjunta, se muestra la distribución de las alturas en \\(\\text{cm}\\) de \\(150\\) estudiantes. Las frecuencias para cada intervalo son: [140,150[ tiene 23 estudiantes; [150,160[ tiene 19 estudiantes; [160,170[ tiene 32 estudiantes; [170,180[ tiene 53 estudiantes; y [180,190[ tiene 23 estudiantes. ¿Cuál de las siguientes aseveraciones es verdadera?",
+    "options": [
+      {
+        "text": "El decil 6 se ubica en el intervalo [160,170["
+      },
+      {
+        "text": "El percentil 22 se ubica en el intervalo [150,160["
+      },
+      {
+        "text": "La mediana se ubica en el intervalo [160,170["
+      },
+      {
+        "text": "La moda es 175"
+      }
+    ],
+    "correct": 1,
+    "explanation": "El número total de estudiantes es \\(N = 150\\). Calculamos las frecuencias acumuladas: [140,150[: 23; [150,160[: \\(23+19 = 42\\); [160,170[: \\(42+32 = 74\\); [170,180[: \\(74+53 = 127\\); [180,190[: \\(127+23 = 150\\). Analizamos las opciones: A) El decil 6 (\\(D_6\\)) es \\(P_{60}\\). Su posición es \\((60/100) \\cdot 150 = 90\\). La posición 90 cae en el intervalo [170,180[ (ya que hasta el anterior van 74). Falso. B) El percentil 22 (\\(P_{22}\\)). Su posición es \\((22/100) \\cdot 150 = 33\\). La posición 33 cae en el intervalo [150,160[ (ya que hasta el anterior van 23 y hasta este van 42). Verdadero. C) La mediana es \\(P_{50}\\). Su posición es \\((50/100) \\cdot 150 = 75\\). La posición 75 cae en el intervalo [170,180[. Falso. D) La moda es el intervalo con mayor frecuencia, que es [170,180[ (frecuencia 53). No podemos afirmar que el valor exacto sea 175. Falso.",
+    "hints": [
+      "¿Cómo se determina la posición de un percentil o decil en un conjunto de datos agrupados?",
+      "Calcula las frecuencias acumuladas para cada intervalo y la posición correspondiente a cada medida de posición en las opciones.",
+      "Compara cada posición calculada con las frecuencias acumuladas para determinar el intervalo correcto. Recuerda que la moda es el intervalo con mayor frecuencia, no un valor exacto."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "9",
+    "internalId": "q-1759094568519-0.04385492159115112",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1759094814635-bg3o0fp02rn-Screenshot_20250928_182524.png",
+      "filename": "Screenshot_20250928_182524.png"
+    },
+    "id": "q-ai-cat-1759094568520-2-1"
+  },
+  {
+    "text": "En el polígono de frecuencias de la figura adjunta, se representa la información con respecto al dinero en pesos que llevan los niños. Las frecuencias para los intervalos son: [300,500[ tiene 5 estudiantes; [500,700[ tiene 7 estudiantes; [700,900[ tiene 13 estudiantes; [900,1100[ tiene 12 estudiantes; y [1100,1300[ tiene 3 estudiantes. ¿En cuál de los siguientes intervalos se encuentra el cuartil\\(_{1}\\)?",
+    "options": [
+      {
+        "text": "[300,500["
+      },
+      {
+        "text": "[500,700["
+      },
+      {
+        "text": "[700,900["
+      },
+      {
+        "text": "[900,1100["
+      }
+    ],
+    "correct": 1,
+    "explanation": "Primero, sumamos las frecuencias para obtener el total de estudiantes: \\(N = 5 + 7 + 13 + 12 + 3 = 40\\). El cuartil 1 (\\(Q_1\\)) corresponde al percentil 25 (\\(P_{25}\\)). Calculamos la posición de \\(P_{25}\\): \\(\\text{Posición} = (25/100) \\cdot 40 = 10\\). Esto significa que el \\(Q_1\\) se encuentra en el dato en la posición 10. Ahora, calculamos las frecuencias acumuladas: el primer intervalo [300,500[ acumula 5 estudiantes; el segundo intervalo [500,700[ acumula \\(5 + 7 = 12\\) estudiantes. Dado que la posición 10 es menor o igual a 12 y mayor que 5, el \\(Q_1\\) se encuentra en el intervalo [500,700[.",
+    "hints": [
+      "¿Cuál es el número total de datos (\\(N\\)) en el conjunto y qué percentil representa el Cuartil 1 (\\(Q_1\\))?",
+      "Calcula la posición de \\(Q_1\\) usando la fórmula \\(\\text{Posición} = (k/100) \\cdot N\\).",
+      "Usa las frecuencias acumuladas de los intervalos para determinar en cuál de ellos se encuentra la posición calculada."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "38",
+    "internalId": "q-1759094568519-0.4786566850298002",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1759094814635-l34gajdhv2-Screenshot_20250928_182442.png",
+      "filename": "Screenshot_20250928_182442.png"
+    },
+    "id": "q-ai-cat-1759094568520-2-2"
+  },
+  {
+    "text": "En un diagrama de cajas, los valores clave son: Primer Cuartil (\\(Q_1\\)) = \\(20\\) minutos, Mediana (\\(Q_2\\)) = \\(30\\) minutos, Tercer Cuartil (\\(Q_3\\)) = \\(40\\) minutos. ¿Cuál de las siguientes aseveraciones es verdadera?",
+    "options": [
+      {
+        "text": "El promedio de espera es de 30 minutos"
+      },
+      {
+        "text": "Se deduce del diagrama que el tiempo mínimo de espera es de 10 minutos"
+      },
+      {
+        "text": "Un 75% espera a lo más 40 minutos"
+      },
+      {
+        "text": "El rango es 20"
+      }
+    ],
+    "correct": 2,
+    "explanation": "Del diagrama de cajas, se nos proporcionan \\(Q_1 = 20\\), Mediana (\\(Q_2\\)) = \\(30\\) y \\(Q_3 = 40\\). A) El diagrama de cajas no proporciona información directa sobre el promedio (media aritmética). Falso. B) El diagrama solo muestra \\(Q_1=20\\), el mínimo podría ser cualquier valor menor o igual a 20, no necesariamente 10. Falso. C) El valor \\(40\\) corresponde a \\(Q_3\\), que por definición es el percentil 75 (\\(P_{75}\\)). Esto significa que el 75% de los tiempos de espera son menores o iguales a 40 minutos. Verdadero. D) El rango se calcula como Máximo - Mínimo. Estos valores no se proporcionan, solo el rango intercuartílico (\\(RIC = Q_3 - Q_1 = 40 - 20 = 20\\)). Falso.",
+    "hints": [
+      "¿Qué representan cada una de las líneas y la caja en un diagrama de cajas?",
+      "Recuerda que cada sección del diagrama de cajas (bigote, mitad de caja) contiene el 25% de los datos. ¿Qué significa \\(Q_3 = 40\\) en términos de porcentaje de datos?",
+      "Distingue entre la mediana y el promedio, y entre el rango intercuartílico y el rango total."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "18",
+    "internalId": "q-1759094568519-0.9266105574437248",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1759094814635-65dx78yt3ib-Screenshot_20250928_182605.png",
+      "filename": "Screenshot_20250928_182605.png"
+    },
+    "id": "q-ai-cat-1759094568520-3-0"
+  },
+  {
+    "text": "En un diagrama de cajas, los datos corresponden a las estaturas en \\(\\text{cm}\\) de los estudiantes de un determinado curso, con los siguientes valores clave: Mínimo = \\(165\\) \\(\\text{cm}\\), Primer Cuartil (\\(Q_1\\)) = \\(169\\) \\(\\text{cm}\\), Mediana (\\(Q_2\\)) = \\(172\\) \\(\\text{cm}\\), Tercer Cuartil (\\(Q_3\\)) = \\(177\\) \\(\\text{cm}\\), Máximo = \\(185\\) \\(\\text{cm}\\). Al respecto, ¿cuál de las siguientes afirmaciones es verdadera?",
+    "options": [
+      {
+        "text": "La mitad de los estudiantes tienen estaturas entre 169 cm y 177 cm."
+      },
+      {
+        "text": "El rango intercuartil es de 20 cm."
+      },
+      {
+        "text": "Hay una mayor cantidad de estudiantes entre 177 cm y 185 cm que entre 165 cm y 169 cm."
+      },
+      {
+        "text": "Hay solo 1 estudiante que mide 185 cm"
+      }
+    ],
+    "correct": 0,
+    "explanation": "A partir de los valores proporcionados: Mínimo = \\(165\\), \\(Q_1 = 169\\), \\(Q_2 = 172\\), \\(Q_3 = 177\\), Máximo = \\(185\\). A) La \"caja\" del diagrama se extiende desde \\(Q_1\\) hasta \\(Q_3\\), es decir, de \\(169\\) \\(\\text{cm}\\) a \\(177\\) \\(\\text{cm}\\). Por definición, la caja contiene el 50% central de los datos. Esta afirmación es verdadera. B) El rango intercuartílico (\\(RIC\\)) es \\(Q_3 - Q_1 = 177 - 169 = 8\\) \\(\\text{cm}\\). Falso. C) El tramo entre \\(177\\) \\(\\text{cm}\\) (\\(Q_3\\)) y \\(185\\) \\(\\text{cm}\\) (Máximo) representa el 25% superior de los datos, al igual que el tramo entre \\(165\\) \\(\\text{cm}\\) (Mínimo) y \\(169\\) \\(\\text{cm}\\) (\\(Q_1\\)) representa el 25% inferior. No podemos afirmar que haya una mayor cantidad en un tramo que en otro, ambos tienen un 25%. Falso. D) \\(185\\) \\(\\text{cm}\\) es la estatura máxima, pero no se puede determinar si corresponde a uno o más estudiantes. Falso.",
+    "hints": [
+      "¿Qué parte del diagrama de cajas representa el 50% central de los datos?",
+      "¿Cómo se calcula el Rango Intercuartílico (\\(RIC\\))?",
+      "Recuerda que cada una de las cuatro secciones principales de un diagrama de cajas (bigotes y mitades de la caja) contiene aproximadamente el 25% de los datos."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "22",
+    "internalId": "q-1759094568519-0.732947310770765",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1759094814635-zutu9l7d6d-Screenshot_20250928_182623.png",
+      "filename": "Screenshot_20250928_182623.png"
+    },
+    "id": "q-ai-cat-1759094568520-3-1"
+  },
+  {
+    "text": "Las notas en matemáticas de Miguel y Robbie se representan a través de los siguientes valores clave de diagramas de cajas. Para Miguel: \\(Q_1=5,3\\), \\(Q_2=5,6\\), \\(Q_3=5,9\\), Máx=\\(6,1\\). Para Robbie: \\(Q_1=5,2\\), \\(Q_2=5,5\\), \\(Q_3=5,7\\), Máx=\\(5,9\\). ¿Cuáles de las siguientes aseveraciones es verdadera?",
+    "options": [
+      {
+        "text": "El rango intercuartil de las notas de Robbie es 1"
+      },
+      {
+        "text": "La nota máxima de Robbie es igual al valor del cuartil 2 de Miguel"
+      },
+      {
+        "text": "El valor del cuartil 3 de Robbie es mayor a la mediana de las notas de Miguel"
+      },
+      {
+        "text": "La nota máxima de Robbie es mayor al valor del cuartil 3 de Miguel"
+      }
+    ],
+    "correct": 2,
+    "explanation": "Analizando los valores proporcionados: Miguel: \\(Q_1=5,3\\), \\(Q_2=5,6\\) (Mediana), \\(Q_3=5,9\\), Máximo=\\(6,1\\). Robbie: \\(Q_1=5,2\\), \\(Q_2=5,5\\) (Mediana), \\(Q_3=5,7\\), Máximo=\\(5,9\\). A) El rango intercuartílico de Robbie (\\(RIC\\)) es \\(Q_3 - Q_1 = 5,7 - 5,2 = 0,5\\). Falso. B) La nota máxima de Robbie es \\(5,9\\). El cuartil 2 (\\(Q_2\\)) de Miguel es \\(5,6\\). No son iguales. Falso. C) El valor del cuartil 3 (\\(Q_3\\)) de Robbie es \\(5,7\\). La mediana (\\(Q_2\\)) de Miguel es \\(5,6\\). Dado que \\(5,7 > 5,6\\), esta afirmación es verdadera. D) La nota máxima de Robbie es \\(5,9\\). El cuartil 3 (\\(Q_3\\)) de Miguel es \\(5,9\\). Son iguales, no es mayor. Falso.",
+    "hints": [
+      "Organiza los valores de los cuartiles y máximos para Miguel y Robbie antes de evaluar las opciones.",
+      "Calcula el Rango Intercuartílico (\\(RIC = Q_3 - Q_1\\)) para Robbie y compara los valores directamente según lo solicitado en cada opción.",
+      "Presta especial atención a si las afirmaciones son de 'igualdad', 'mayor que' o 'menor que' al comparar los valores."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "24",
+    "internalId": "q-1759094568519-0.04774474200342482",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1759094814636-uvp0ear511-Screenshot_20250928_182640.png",
+      "filename": "Screenshot_20250928_182640.png"
+    },
+    "id": "q-ai-cat-1759094568520-3-2"
+  }
+];
+        const categories = [
+  {
+    "id": "ai-cat-1759094568520-0",
+    "title": "Grupo 1: Conceptos y Equivalencias",
+    "description": "<p>Esta sección se enfoca en las <strong>medidas de posición</strong>, que son valores que dividen un conjunto de datos ordenado en partes iguales. Comprender sus definiciones y equivalencias es fundamental.</p><ul><li>Los <strong>Percentiles</strong> (\\(P_k\\)) dividen la muestra en 100 partes. \\(P_k\\) es el valor por debajo del cual se encuentra el \\(k\\%\\) de los datos.</li><li>Los <strong>Cuartiles</strong> (\\(Q_k\\)) dividen la muestra en 4 partes. Sus equivalencias son:<ul><li>\\(Q_1 = P_{25}\\) (25% de los datos son menores o iguales a \\(Q_1\\)).</li><li>\\(Q_2 = P_{50}\\) (La <strong>Mediana</strong>, 50% de los datos son menores o iguales a \\(Q_2\\)).</li><li>\\(Q_3 = P_{75}\\) (75% de los datos son menores o iguales a \\(Q_3\\)).</li></ul></li><li>Los <strong>Deciles</strong> (\\(D_k\\)) dividen la muestra en 10 partes. Por ejemplo, \\(D_3 = P_{30}\\).</li><li>Los <strong>Quintiles</strong> dividen la muestra en 5 partes. Por ejemplo, el primer quintil equivale a \\(P_{20}\\).</li></ul><p>Es crucial dominar estas relaciones para interpretar correctamente la posición de un dato dentro de una distribución.</p>",
+    "summaryKey": "ai-cat-1759094568520-0",
+    "problem_ids": [
+      "q-ai-cat-1759094568520-0-0",
+      "q-ai-cat-1759094568520-0-1",
+      "q-ai-cat-1759094568520-0-2"
+    ]
+  },
+  {
+    "id": "ai-cat-1759094568520-1",
+    "title": "Grupo 2: Cálculo en Datos No Agrupados",
+    "description": "<p>En esta categoría, te enfrentarás a la tarea de calcular medidas de posición directamente a partir de una lista de <strong>datos no agrupados</strong>. El primer paso y más crítico es siempre <strong>ordenar los datos</strong> de menor a mayor.</p><p>Una vez ordenados, la <strong>posición</strong> de una medida de posición (\\(P_k\\), \\(Q_k\\), \\(D_k\\)) se calcula utilizando la fórmula general:</p>\\[\\text{Posición} = \\frac{k}{100} \\cdot n\\]<p>donde \\(k\\) es el percentil deseado (25 para \\(Q_1\\), 50 para la mediana, 75 para \\(Q_3\\), etc.) y \\(n\\) es el número total de datos. Es importante recordar:</p><ul><li>Si la posición resulta en un número <strong>decimal</strong>, se aproxima al entero siguiente para encontrar el dato correspondiente.</li><li>Si la posición resulta en un número <strong>entero</strong> (\\(p\\)), el valor de la medida de posición es el promedio del dato en la posición \\(p\\) y el dato en la posición \\(p+1\\).</li></ul><p>Asegúrate de no confundir la posición con el valor del dato.</p>",
+    "summaryKey": "ai-cat-1759094568520-1",
+    "problem_ids": [
+      "q-ai-cat-1759094568520-1-0",
+      "q-ai-cat-1759094568520-1-1",
+      "q-ai-cat-1759094568520-1-2"
+    ]
+  },
+  {
+    "id": "ai-cat-1759094568520-2",
+    "title": "Grupo 3: Datos Agrupados (Tablas y Gráficos)",
+    "description": "<p>Cuando los datos se presentan en <strong>tablas de frecuencia</strong> o <strong>gráficos</strong> (como polígonos de frecuencia o histogramas), el proceso para encontrar una medida de posición cambia. Aquí, el objetivo es identificar el <strong>intervalo de clase</strong> donde se encuentra la medida deseada.</p><ul><li>Primero, calcula el <strong>número total de datos</strong> (\\(N\\)) y las <strong>frecuencias acumuladas</strong> para cada intervalo.</li><li>Luego, determina la <strong>posición</strong> de la medida de posición (por ejemplo, para el percentil \\(P_k\\), su posición es \\(\\frac{k}{100} \\cdot N\\)).</li><li>Utiliza las frecuencias acumuladas para localizar el primer intervalo cuya frecuencia acumulada sea mayor o igual a la posición calculada. Este es el <strong>intervalo que contiene la medida de posición</strong>.</li><li>En ocasiones, se te pedirá la <strong>marca de clase</strong> de este intervalo, que es el punto medio del intervalo: \\(\\frac{\\text{Límite Inferior} + \\text{Límite Superior}}{2}\\).</li></ul><p>No se te pedirá el cálculo exacto de la medida de posición dentro del intervalo (interpolación), sino la identificación del intervalo o su marca de clase.</p>",
+    "summaryKey": "ai-cat-1759094568520-2",
+    "problem_ids": [
+      "q-ai-cat-1759094568520-2-0",
+      "q-ai-cat-1759094568520-2-1",
+      "q-ai-cat-1759094568520-2-2"
+    ]
+  },
+  {
+    "id": "ai-cat-1759094568520-3",
+    "title": "Grupo 4: Interpretación de Diagramas de Cajas",
+    "description": "<p>El <strong>Diagrama de Cajas (Box Plot)</strong> es una herramienta visual poderosa para resumir la distribución de un conjunto de datos a través de cinco números clave:</p><ul><li><strong>Mínimo:</strong> El valor más bajo observado en el conjunto de datos.</li><li><strong>Primer Cuartil (\\(Q_1\\)):</strong> El 25% de los datos está por debajo de este valor. Es el borde inferior de la caja.</li><li><strong>Mediana (\\(Q_2\\)):</strong> El valor central de los datos (50% por debajo, 50% por encima). Es la línea dentro de la caja.</li><li><strong>Tercer Cuartil (\\(Q_3\\)):</strong> El 75% de los datos está por debajo de este valor. Es el borde superior de la caja.</li><li><strong>Máximo:</strong> El valor más alto observado en el conjunto de datos.</li></ul><p>Un concepto clave derivado es el <strong>Rango Intercuartílico (RIC)</strong>, definido como \\(RIC = Q_3 - Q_1\\), que representa el 50% central de los datos. Es importante recordar que cada una de las cuatro secciones principales del diagrama (los bigotes y las dos mitades de la caja) contiene aproximadamente el 25% de los datos, independientemente de su longitud visual.</p>",
+    "summaryKey": "ai-cat-1759094568520-3",
+    "problem_ids": [
+      "q-ai-cat-1759094568520-3-0",
+      "q-ai-cat-1759094568520-3-1",
+      "q-ai-cat-1759094568520-3-2"
+    ]
+  }
+];
+
+        const problemsById = {};
+        allProblemsData.forEach(p => { problemsById[p.id] = p; });
+        
+        let currentQuizProblems = [];
+        let currentCategory = null;
+        let completedCategories = JSON.parse(localStorage.getItem('completedQuizCategories')) || {};
+        let currentProblemIndex = 0;
+        let score = 0;
+        
+        const categorySelectionScreen = document.getElementById('category-selection-screen');
+        const categoryListEl = document.getElementById('category-list');
+        const overallProgressContainer = document.getElementById('overall-progress-container');
+        const overallScoreEl = document.getElementById('overall-score');
+        const showFinalResultsBtn = document.getElementById('show-final-results-btn');
+        const quizWrapperEl = document.getElementById('quiz-wrapper');
+        const summaryContainerEl = document.getElementById('summary-container');
+        const summaryContinueBtn = document.getElementById('summary-continue-btn');
+        const quizContainerEl = document.getElementById('quiz-container');
+        const headerEl = document.getElementById('problem-header');
+        const questionEl = document.getElementById('question-container');
+        const graphEl = document.getElementById('graph-container');
+        const optionsEl = document.getElementById('options-container');
+        const hintsEl = document.getElementById('hints-container');
+        const feedbackEl = document.getElementById('feedback-container');
+        const nextButton = document.getElementById('next-button');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreCounterEl = document.getElementById('score-counter');
+        const finalScreenEl = document.getElementById('final-screen');
+        const backToMenuBtn = document.getElementById('back-to-menu-btn');
+
+        function renderCategoryScreen() {
+            categoryListEl.innerHTML = '';
+            let totalCompleted = 0;
+            let totalPossibleScore = 0;
+            let totalUserScore = 0;
+
+            categories.forEach(cat => {
+                const li = document.createElement('li');
+                li.className = 'category-item';
+                li.dataset.categoryId = cat.id;
+                
+                const catProgress = completedCategories[cat.id];
+                let progressHTML = '';
+                if(catProgress) {
+                    li.classList.add('completed');
+                    if (catProgress.total > 0) {
+                        progressHTML = `<div class="progress-info">Completado: ${catProgress.score}/${catProgress.total}</div>`;
+                    }
+                    totalCompleted++;
+                    totalUserScore += catProgress.score;
+                    totalPossibleScore += cat.problem_ids.length;
+                }
+
+                li.innerHTML = `<h3>${cat.title}</h3><p>${cat.description.replace(/<[^>]*>?/gm, '').substring(0, 100)}...</p>${progressHTML}`;
+                li.onclick = () => {
+                    if (!li.classList.contains('completed')) {
+                        startCategory(cat.id);
+                    }
+                };
+                categoryListEl.appendChild(li);
+            });
+
+            if (Object.keys(completedCategories).length > 0) {
+                overallProgressContainer.classList.remove('hidden');
+                overallScoreEl.textContent = `Puntaje total: ${totalUserScore} de ${totalPossibleScore} correctas. Secciones completadas: ${totalCompleted} de ${categories.length}.`;
+            } else {
+                 overallProgressContainer.classList.add('hidden');
+            }
+
+            if (totalCompleted === categories.length && categories.length > 0) {
+                showFinalResultsBtn.classList.remove('hidden');
+            } else {
+                showFinalResultsBtn.classList.add('hidden');
+            }
+
+            quizWrapperEl.classList.add('hidden');
+            categorySelectionScreen.classList.remove('hidden');
+        }
+
+        function startCategory(categoryId) {
+            currentCategory = categories.find(c => c.id === categoryId);
+            if (!currentCategory) return;
+            
+            categorySelectionScreen.classList.add('hidden');
+            quizWrapperEl.classList.remove('hidden');
+
+            currentQuizProblems = currentCategory.problem_ids.map(id => problemsById[id]);
+            currentProblemIndex = 0;
+            score = 0;
+            
+            showSummary(currentCategory.id);
+        }
+
+        function showSummary(summaryKey) {
+            const summary = summaries[summaryKey];
+            if (!summary) {
+                 summaryContinueBtn.onclick(); return;
+            }
+            
+            const summaryTitleEl = document.getElementById('summary-title');
+            const keyConceptsEl = document.getElementById('summary-key-concepts');
+            const tipsListEl = document.getElementById('summary-tips-list');
+    
+            summaryTitleEl.textContent = `Preparación para: ${summary.title}`;
+            keyConceptsEl.innerHTML = summary.key_concepts_html;
+            
+            tipsListEl.innerHTML = '';
+            summary.tips.forEach(tip => {
+                const li = document.createElement('li');
+                li.textContent = tip;
+                tipsListEl.appendChild(li);
+            });
+            
+            renderMath();
+            quizContainerEl.classList.add('hidden');
+            finalScreenEl.classList.add('hidden');
+            summaryContainerEl.classList.remove('hidden');
+        }
+
+        summaryContinueBtn.onclick = () => {
+            summaryContainerEl.classList.add('hidden');
+            if (currentQuizProblems && currentQuizProblems.length > 0) {
+                quizContainerEl.classList.remove('hidden');
+                renderProblem(currentProblemIndex);
+            } else {
+                endOfCategory();
+            }
+        };
+        
+        function renderProblem(index) {
+            optionsEl.innerHTML = '';
+            hintsEl.innerHTML = '';
+            feedbackEl.style.display = 'none';
+            nextButton.classList.remove('visible');
+            graphEl.innerHTML = '';
+            optionsEl.className = '';
+
+            const problem = currentQuizProblems[index];
+            if (!problem) {
+                console.error("Could not find problem for index:", index, "in category:", currentCategory.title);
+                questionEl.innerHTML = "Error: No se pudo cargar la pregunta. Verifique que los datos sean correctos.";
+                return;
+            }
+
+            headerEl.textContent = `Pregunta ${index + 1} de ${currentQuizProblems.length}`;
+            questionEl.innerHTML = problem.text;
+            progressBar.style.width = `${((index) / currentQuizProblems.length) * 100}%`;
+            scoreCounterEl.textContent = `✅ Puntos: ${score}`;
+            
+            if (problem.diagram) {
+                graphEl.style.display = 'block';
+                graphEl.innerHTML = renderDiagram(problem.diagram);
+            } else {
+                graphEl.style.display = 'none';
+            }
+            
+            const optionsHaveDiagrams = problem.options.some(opt => opt.diagram);
+
+            if (optionsHaveDiagrams) {
+                 optionsEl.className = 'options-grid-with-graphs';
+                 problem.options.forEach((opt, i) => createOptionBlock(opt, i));
+            } else {
+                 problem.options.forEach((opt, i) => createOptionButton(opt, i));
+            }
+
+            if (problem.hints && problem.hints.length > 0) {
+                problem.hints.forEach((hint, i) => {
+                    const button = document.createElement('button');
+                    button.className = 'hint-button';
+                    button.textContent = `💡 Revelar Pista ${i + 1}`;
+                    button.dataset.hintIndex = i;
+                    if (i > 0) {
+                        button.disabled = true;
+                    }
+                    button.onclick = (e) => {
+                        const clickedButton = e.currentTarget;
+                        const hintContent = document.createElement('div');
+                        hintContent.className = 'hint-content';
+                        hintContent.innerHTML = hint;
+                        clickedButton.replaceWith(hintContent);
+                        
+                        const nextHintButton = hintsEl.querySelector('.hint-button');
+                        if (nextHintButton) {
+                            nextHintButton.disabled = false;
+                        }
+                        renderMath();
+                    };
+                    hintsEl.appendChild(button);
+                });
+            }
+
+            renderMath();
+        }
+        
+        function createOptionButton(option, index) {
+            const button = document.createElement('button');
+            button.className = 'option-button';
+            button.dataset.index = index;
+            button.innerHTML = `<span class="label">${String.fromCharCode(65 + index)})</span> <span class="value">${option.text || ''}</span>`;
+            button.onclick = handleOptionClick;
+            optionsEl.appendChild(button);
+        }
+        
+        function createOptionBlock(option, index) {
+            const optionBlock = document.createElement('div');
+            optionBlock.className = 'option-block-graph';
+            optionBlock.dataset.index = index;
+            optionBlock.onclick = handleOptionClick;
+            let diagramHTML = option.diagram ? `<div class="option-graph-canvas-container">${renderDiagram(option.diagram)}</div>` : '';
+            optionBlock.innerHTML = `<div class="label">${String.fromCharCode(65 + index)}) ${option.text || ''}</div> ${diagramHTML}`;
+            optionsEl.appendChild(optionBlock);
+        }
+
+        function handleOptionClick(event) {
+            const problem = currentQuizProblems[currentProblemIndex];
+            const selectedIndex = parseInt(event.currentTarget.dataset.index, 10);
+            const correctIndex = problem.correct;
+            
+            const correctButton = document.querySelector(`[data-index="${correctIndex}"]`);
+            if (correctButton) correctButton.classList.add('correct');
+            
+            let isAnswerCorrect = false;
+            const selectedButton = event.currentTarget;
+            if (selectedIndex === correctIndex) {
+                score++;
+                isAnswerCorrect = true;
+            } else {
+                selectedButton.classList.add('incorrect');
+            }
+            
+            scoreCounterEl.textContent = `✅ Puntos: ${score}`;
+            document.querySelectorAll('.option-button, .option-block-graph').forEach(btn => { btn.classList.add('disabled'); btn.onclick = null; });
+            progressBar.style.width = `${((currentProblemIndex + 1) / currentQuizProblems.length) * 100}%`;
+            
+            feedbackEl.className = isAnswerCorrect ? 'feedback-container correct' : 'feedback-container incorrect';
+            const feedbackTitle = isAnswerCorrect ? `<div id="feedback-title">${icons.check} Correcto</div>` : `<div id="feedback-title">${icons.x} Incorrecto</div>`;
+            feedbackEl.innerHTML = `${feedbackTitle}${problem.explanation}`;
+            
+            renderMath();
+            feedbackEl.style.display = 'block';
+            if (currentProblemIndex < currentQuizProblems.length - 1) { nextButton.textContent = 'Siguiente →'; } 
+            else { nextButton.textContent = 'Finalizar Sección'; }
+            nextButton.classList.add('visible');
+        }
+
+        nextButton.onclick = () => {
+            currentProblemIndex++;
+            if (currentProblemIndex < currentQuizProblems.length) {
+                renderProblem(currentProblemIndex);
+            } else {
+                endOfCategory();
+            }
+        };
+        
+        function endOfCategory() {
+            completedCategories[currentCategory.id] = {
+                score: score,
+                total: currentQuizProblems.length
+            };
+            localStorage.setItem('completedQuizCategories', JSON.stringify(completedCategories));
+            
+            quizContainerEl.classList.add('hidden');
+            finalScreenEl.classList.remove('hidden');
+
+            const percentage = currentQuizProblems.length > 0 ? Math.round((score / currentQuizProblems.length) * 100) : 100;
+            document.getElementById('final-title').textContent = `Sección Completada: ${currentCategory.title}`;
+            document.getElementById('final-message').textContent = currentQuizProblems.length > 0 ? `¡Gran trabajo! Has completado esta sección.` : `¡Concepto explorado! Ahora puedes continuar con la siguiente sección.`;
+            document.getElementById('final-score').textContent = currentQuizProblems.length > 0 ? `${score} / ${currentQuizProblems.length}` : '✔';
+            const finalPercentageEl = document.getElementById('final-percentage');
+            if (currentQuizProblems.length > 0) {
+                finalPercentageEl.textContent = `(${percentage}%)`;
+                finalPercentageEl.style.color = percentage >= 60 ? 'var(--success-color)' : 'var(--danger-color)';
+            } else {
+                finalPercentageEl.textContent = '';
+            }
+            backToMenuBtn.textContent = 'Volver al Menú';
+            backToMenuBtn.onclick = () => {
+                finalScreenEl.classList.add('hidden');
+                renderCategoryScreen();
+            };
+        }
+        
+        showFinalResultsBtn.onclick = () => {
+            categorySelectionScreen.classList.add('hidden');
+            quizWrapperEl.classList.remove('hidden');
+
+            summaryContainerEl.classList.add('hidden');
+            quizContainerEl.classList.add('hidden');
+            finalScreenEl.classList.remove('hidden');
+
+            let totalScore = 0;
+            let totalProblems = 0;
+            Object.values(completedCategories).forEach(cat => {
+                totalScore += cat.score;
+                if (cat.total > 0) {
+                    totalProblems += cat.total;
+                }
+            });
+
+            const percentage = totalProblems > 0 ? Math.round((totalScore / totalProblems) * 100) : 0;
+            document.getElementById('final-title').textContent = '¡Resumen Final del Desafío!';
+            document.getElementById('final-message').textContent = '¡Felicidades! Has completado todos los temas. Este es tu rendimiento general.';
+            document.getElementById('final-score').textContent = `${totalScore} / ${totalProblems}`;
+            const finalPercentageEl = document.getElementById('final-percentage');
+            finalPercentageEl.textContent = `(${percentage}%)`;
+            finalPercentageEl.style.color = percentage >= 60 ? 'var(--success-color)' : 'var(--danger-color)';
+            
+            backToMenuBtn.textContent = 'Reiniciar Desafío';
+            backToMenuBtn.onclick = () => {
+                localStorage.removeItem('completedQuizCategories');
+                window.location.reload();
+            };
+        };
+        
+        renderCategoryScreen();
+        renderMath();
+    });
+    </script>
+</body>
+</html>
+  
